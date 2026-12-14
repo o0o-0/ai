@@ -1,0 +1,75 @@
+Slip 17
+
+Q1
+
+def objective(x):
+    return -(x - 3) ** 2 + 5
+
+
+def hill_climb(start, step, limit):
+    x = start
+    for _ in range(limit):
+        left = x - step
+        right = x + step
+        candidate = max((left, right), key=objective)
+
+        if objective(candidate) <= objective(x):
+            break
+        x = candidate
+
+    return x, objective(x)
+
+
+x, value = hill_climb(start=0.0, step=0.1, limit=100)
+print(f"Best x = {x:.2f}")
+print(f"Maximum value found = {value:.2f}")
+
+Q2
+
+from heapq import heappop, heappush
+
+graph = {
+    'A': [('B', 9), ('C', 4), ('D', 7)],
+    'B': [('A', 9), ('E', 11)],
+    'C': [('A', 4), ('E', 17), ('F', 12)],
+    'D': [('A', 7), ('F', 14)],
+    'E': [('B', 11), ('C', 17), ('G', 5)],
+    'F': [('C', 12), ('D', 14), ('G', 9)],
+    'G': [('E', 5), ('F', 9)],
+}
+heuristic = {'A': 21, 'B': 14, 'C': 18, 'D': 18, 'E': 5, 'F': 8, 'G': 0}
+
+
+def astar(graph, heuristic, start, goal):
+    queue = [(heuristic[start], 0, start)]
+    best_cost = {start: 0}
+    parent = {start: None}
+
+    while queue:
+        _, cost, node = heappop(queue)
+        if cost != best_cost[node]:
+            continue
+
+        if node == goal:
+            path = []
+            while node is not None:
+                path.append(node)
+                node = parent[node]
+            return path[::-1], cost
+
+        for neighbor, edge_cost in graph[node]:
+            new_cost = cost + edge_cost
+            if new_cost < best_cost.get(neighbor, float("inf")):
+                best_cost[neighbor] = new_cost
+                parent[neighbor] = node
+                priority = new_cost + heuristic[neighbor]
+                heappush(queue, (priority, new_cost, neighbor))
+    return None, None
+
+
+path, cost = astar(graph, heuristic, "A", "G")
+if path is None:
+    print("No path found.")
+else:
+    print("A* path:", " -> ".join(path))
+    print("Total cost:", cost)

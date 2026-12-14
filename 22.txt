@@ -1,0 +1,52 @@
+Slip 22
+
+Q1
+
+def alpha_beta(node, maximizing, alpha, beta, leaves_seen):
+    if isinstance(node, int):
+        leaves_seen.append(node)
+        return node
+
+    if maximizing:
+        best = float("-inf")
+        for child in node:
+            value = alpha_beta(child, False, alpha, beta, leaves_seen)
+            best = max(best, value)
+            alpha = max(alpha, best)
+            if alpha >= beta:
+                break
+    else:
+        best = float("inf")
+        for child in node:
+            value = alpha_beta(child, True, alpha, beta, leaves_seen)
+            best = min(best, value)
+            beta = min(beta, best)
+            if alpha >= beta:
+                break
+
+    return best
+
+
+tree = (((3, 5), (6, 9)), ((1, 2), (0, -1)))
+leaves_seen = []
+value = alpha_beta(tree, True, float("-inf"), float("inf"), leaves_seen)
+print("Root minimax value:", value)
+print("Leaves evaluated:", leaves_seen)
+
+Q2
+
+replies = {
+    "hello": "Hi! How can I help?",
+    "hi": "Hello!",
+    "how are you": "I'm doing well, thanks.",
+    "what is your name": "I'm a simple Python chatbot.",
+    "thank you": "You're welcome!",
+}
+
+print("Bot: Hello! Type bye to leave.")
+while True:
+    message = input("You: ").strip().lower().rstrip(".!?")
+    if message == "bye":
+        print("Bot: Goodbye!")
+        break
+    print("Bot:", replies.get(message, "I don't know that phrase yet."))

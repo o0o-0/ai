@@ -1,0 +1,76 @@
+Slip 11
+
+Q1
+
+def transform(current, goal):
+    print("Start:", current)
+
+    while len(current) < len(goal):
+        letter = goal[len(current)]
+        current += letter
+        print(f"Append '{letter}' -> {current}")
+
+    while len(current) > len(goal):
+        letter = current[-1]
+        current = current[:-1]
+        print(f"Delete '{letter}' at the end -> {current}")
+
+    for index, letter in enumerate(goal):
+        if current[index] != letter:
+            old = current[index]
+            current = current[:index] + letter + current[index + 1:]
+            print(f"Replace '{old}' with '{letter}' at {index + 1} -> {current}")
+
+    print("Goal reached:", current)
+
+
+start = input("Enter the initial string: ").strip()
+target = input("Enter the target string: ").strip()
+transform(start, target)
+
+Q2
+
+from collections import deque
+
+
+def solve_jugs(capacity1, capacity2, target):
+    start = (0, 0)
+    queue = deque([start])
+    parent = {start: (None, "Start")}
+
+    while queue:
+        state = queue.popleft()
+        x, y = state
+        if y == target:
+            steps = []
+            while state is not None:
+                previous, action = parent[state]
+                steps.append((action, state))
+                state = previous
+            return steps[::-1]
+
+        pour12 = min(x, capacity2 - y)
+        pour21 = min(y, capacity1 - x)
+        moves = [
+            ("Fill jug 1", (capacity1, y)),
+            ("Fill jug 2", (x, capacity2)),
+            ("Empty jug 1", (0, y)),
+            ("Empty jug 2", (x, 0)),
+            ("Pour jug 1 into jug 2", (x - pour12, y + pour12)),
+            ("Pour jug 2 into jug 1", (x + pour21, y - pour21)),
+        ]
+
+        for action, next_state in moves:
+            if next_state not in parent:
+                parent[next_state] = (state, action)
+                queue.append(next_state)
+    return None
+
+
+steps = solve_jugs(4, 3, 2)
+if steps is None:
+    print("No solution.")
+else:
+    for action, state in steps:
+        print(f"{action} -> {state}")
+    print("Total moves:", len(steps) - 1)

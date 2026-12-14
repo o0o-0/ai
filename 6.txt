@@ -1,0 +1,75 @@
+Slip 6
+
+Q1
+
+from nltk.corpus import stopwords
+from nltk.tokenize import RegexpTokenizer
+
+try:
+    with open("passage.txt", encoding="utf-8") as file:
+        passage = file.read()
+except FileNotFoundError:
+    print("Save passage.txt in this folder and run the program again.")
+else:
+    tokenizer = RegexpTokenizer(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+    words = tokenizer.tokenize(passage)
+    stop_words = set(stopwords.words("english"))
+
+    kept_words = [word for word in words if word.lower() not in stop_words]
+    print("Original passage:", passage.strip())
+    print("After removing stop words:", " ".join(kept_words))
+
+Q2
+
+from collections import deque
+
+graph = {
+    1: [2, 3, 4],
+    2: [1, 4, 5],
+    3: [1, 4],
+    4: [1, 2, 3, 7],
+    5: [2, 6, 7],
+    6: [5, 7],
+    7: [4, 5, 6],
+}
+
+
+def bfs(graph, start, goal):
+    queue = deque([start])
+    parent = {start: None}
+    order = []
+
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        if node == goal:
+            path = []
+            while node is not None:
+                path.append(node)
+                node = parent[node]
+            return order, path[::-1]
+
+        for neighbor in graph[node]:
+            if neighbor not in parent:
+                parent[neighbor] = node
+                queue.append(neighbor)
+    return order, None
+
+
+def show_result(start, goal):
+    print(f"Start = {start}, Goal = {goal}")
+    if goal not in graph:
+        print(f"Goal node {goal} is absent from the graph.")
+        return
+
+    order, path = bfs(graph, start, goal)
+    print("BFS visit order:", order)
+    if path is None:
+        print("No path found.")
+    else:
+        print("BFS path:", " -> ".join(map(str, path)))
+
+
+show_result(1, 8)
+print("\nIf the intended goal is 7:")
+show_result(1, 7)

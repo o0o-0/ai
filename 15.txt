@@ -1,0 +1,97 @@
+Slip 15
+
+Q1
+
+from collections import deque
+
+PLACES = ("door", "window", "middle")
+BANANA = "middle"
+
+
+def next_states(state):
+    monkey, box, on_box, has_banana = state
+
+    if on_box:
+        if monkey == BANANA:
+            yield "Grab banana", (monkey, box, True, True)
+        yield "Climb down", (monkey, box, False, has_banana)
+        return
+
+    for place in PLACES:
+        if place != monkey:
+            yield f"Walk to {place}", (place, box, False, has_banana)
+
+    if monkey == box:
+        for place in PLACES:
+            if place != box:
+                yield f"Push box to {place}", (place, place, False, has_banana)
+        yield "Climb onto box", (monkey, box, True, has_banana)
+
+
+def find_plan(start):
+    queue = deque([(start, [])])
+    visited = {start}
+
+    while queue:
+        state, actions = queue.popleft()
+        if state[3]:
+            return actions
+        for action, new_state in next_states(state):
+            if new_state not in visited:
+                visited.add(new_state)
+                queue.append((new_state, actions + [action]))
+    return None
+
+
+plan = find_plan(("door", "window", False, False))
+if plan is None:
+    print("No plan found.")
+else:
+    for action in plan:
+        print(action)
+    print("Goal reached: monkey has the banana.")
+
+Q2
+
+tree = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F', 'G'],
+    'D': ['H', 'I'],
+    'E': [],
+    'F': ['K'],
+    'G': [],
+    'H': [],
+    'I': [],
+    'K': [],
+}
+
+
+def depth_limited_search(node, goal, remaining):
+    if node == goal:
+        return [node]
+    if remaining == 0:
+        return None
+
+    for child in tree[node]:
+        path = depth_limited_search(child, goal, remaining - 1)
+        if path is not None:
+            return [node] + path
+    return None
+
+
+def iddfs(start, goal):
+    for limit in range(len(tree)):
+        print("Trying depth limit:", limit)
+        path = depth_limited_search(start, goal, limit)
+        if path is not None:
+            return path, limit
+    return None, None
+
+
+path, depth = iddfs("A", "G")
+if path is None:
+    print("Goal not found.")
+else:
+    print("Path:", " -> ".join(path))
+    print("Goal depth:", depth)

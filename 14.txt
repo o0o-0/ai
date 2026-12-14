@@ -1,0 +1,53 @@
+Slip 14
+
+Q1
+
+sentence = input("Enter a sentence: ")
+words = sentence.split()
+words.sort(key=str.casefold)
+print("Alphabetical order:", " ".join(words))
+
+Q2
+
+def is_safe(board, row, col):
+    for earlier_row in range(row):
+        earlier_col = board[earlier_row]
+        same_column = earlier_col == col
+        same_diagonal = abs(earlier_col - col) == row - earlier_row
+        if same_column or same_diagonal:
+            return False
+    return True
+
+
+def place_queens(board, row, solutions):
+    n = len(board)
+    if row == n:
+        solutions.append(board[:])
+        return
+
+    for col in range(n):
+        if is_safe(board, row, col):
+            board[row] = col
+            place_queens(board, row + 1, solutions)
+            board[row] = -1
+
+
+def show_solutions(n):
+    solutions = []
+    place_queens([-1] * n, 0, solutions)
+    print(f"Solutions for n = {n}: {len(solutions)}")
+
+    for number, solution in enumerate(solutions, start=1):
+        print(f"Solution {number}")
+        for queen_col in solution:
+            print(" ".join("Q" if col == queen_col else "." for col in range(n)))
+
+
+try:
+    n = int(input("Number of queens: "))
+    if n < 1:
+        print("Enter a positive number of queens.")
+    else:
+        show_solutions(n)
+except ValueError:
+    print("Enter a whole number.")

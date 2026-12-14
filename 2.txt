@@ -1,0 +1,54 @@
+Slip 2
+
+Q1
+
+import calendar
+
+try:
+    year = int(input("Enter year: "))
+    month = int(input("Enter month (1-12): "))
+
+    if year < 1 or not 1 <= month <= 12:
+        print("Enter a positive year and a month between 1 and 12.")
+    else:
+        print(calendar.month(year, month), end="")
+except ValueError:
+    print("Enter the year and month as whole numbers.")
+
+Q2
+
+graph = {
+    1: [3, 2],
+    2: [4],
+    3: [2],
+    4: [5, 6],
+    5: [7, 3],
+    6: [],
+    7: [6],
+}
+
+
+def dfs(graph, node, goal, visited, order, path):
+    visited.add(node)
+    order.append(node)
+    path.append(node)
+    if node == goal:
+        return True
+
+    for neighbor in graph[node]:
+        if neighbor not in visited:
+            if dfs(graph, neighbor, goal, visited, order, path):
+                return True
+    path.pop()
+    return False
+
+
+start, goal = 1, 7
+order = []
+path = []
+found = dfs(graph, start, goal, set(), order, path)
+print("DFS visit order:", order)
+if found:
+    print("DFS path:", " -> ".join(map(str, path)))
+else:
+    print("No path found.")

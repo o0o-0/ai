@@ -1,0 +1,56 @@
+Slip 20
+
+Q1
+
+answers = {
+    "profile": "Aditi Patil | Roll no. 12 | M.Sc. Computer Science, Sem I",
+    "college": "Example Science College",
+    "subjects": "Artificial Intelligence, Operating Systems, Research Methodology",
+    "timetable": "Monday 10:00 AM - AI practical; Tuesday 11:00 AM - OS lecture",
+    "marks": "AI 22/30; Operating Systems 24/30",
+}
+keywords = {
+    "profile": {"profile", "name", "roll", "class", "semester"},
+    "college": {"college"},
+    "subjects": {"subjects", "subject", "courses", "course"},
+    "timetable": {"timetable", "schedule", "timings"},
+    "marks": {"marks", "grades", "grade"},
+}
+
+print("College Bot: Ask about profile, college, subjects, timetable or marks.")
+print("Type exit to finish.")
+while True:
+    question = input("You: ").strip().lower()
+    words = set(question.strip(".?!").split())
+    if question in {"exit", "bye"}:
+        print("College Bot: Goodbye!")
+        break
+
+    for topic, triggers in keywords.items():
+        if words & triggers:
+            print("College Bot:", answers[topic])
+            break
+    else:
+        print("College Bot: Please ask about one of the listed topics.")
+
+Q2
+
+def minimax(node, maximizing):
+    if isinstance(node, int):
+        return node
+
+    scores = [minimax(child, not maximizing) for child in node]
+    if maximizing:
+        return max(scores)
+    return min(scores)
+
+
+tree = (((3, 5), (6, 9)), ((1, 2), (0, -1)))
+left_score = minimax(tree[0], False)
+right_score = minimax(tree[1], False)
+best_branch = "left" if left_score >= right_score else "right"
+
+print("Left branch value:", left_score)
+print("Right branch value:", right_score)
+print("Root minimax value:", max(left_score, right_score))
+print("Best move for MAX:", best_branch)

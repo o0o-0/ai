@@ -1,0 +1,47 @@
+Slip 10
+
+Q1
+
+from itertools import permutations
+
+
+def to_number(word, mapping):
+    return int("".join(str(mapping[letter]) for letter in word))
+
+
+first, second, result = "TWO", "TWO", "FOUR"
+letters = sorted(set(first + second + result))
+leading = {first[0], second[0], result[0]}
+count = 0
+
+for digits in permutations(range(10), len(letters)):
+    mapping = dict(zip(letters, digits))
+    if any(mapping[letter] == 0 for letter in leading):
+        continue
+
+    a = to_number(first, mapping)
+    b = to_number(second, mapping)
+    c = to_number(result, mapping)
+    if a + b == c:
+        print(f"{a} + {b} = {c}  {mapping}")
+        count += 1
+
+print("Solutions found:", count)
+
+Q2
+
+replies = {
+    "hello": "Hi! How can I help?",
+    "hi": "Hello!",
+    "how are you": "I'm doing well, thanks.",
+    "what is your name": "I'm a simple Python chatbot.",
+    "thank you": "You're welcome!",
+}
+
+print("Bot: Hello! Type bye to leave.")
+while True:
+    message = input("You: ").strip().lower().rstrip(".!?")
+    if message == "bye":
+        print("Bot: Goodbye!")
+        break
+    print("Bot:", replies.get(message, "I don't know that phrase yet."))

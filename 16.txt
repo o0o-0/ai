@@ -1,0 +1,67 @@
+Slip 16
+
+Q1
+
+def hanoi(n, source, auxiliary, destination):
+    if n == 0:
+        return
+    hanoi(n - 1, source, destination, auxiliary)
+    print(f"Move disk {n} from {source} to {destination}")
+    hanoi(n - 1, auxiliary, source, destination)
+
+
+try:
+    disks = int(input("Number of disks: "))
+    if disks < 1:
+        print("Enter a positive number of disks.")
+    else:
+        hanoi(disks, "A", "B", "C")
+        print("Total moves:", 2 ** disks - 1)
+except ValueError:
+    print("Enter a whole number.")
+
+Q2
+
+WIN_LINES = (
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),
+    (0, 4, 8), (2, 4, 6),
+)
+
+
+def has_won(board, player):
+    return any(board[a] == board[b] == board[c] == player
+               for a, b, c in WIN_LINES)
+
+
+def display(board):
+    for i in (0, 3, 6):
+        print(" ".join(board[i:i + 3]))
+
+
+board = ["."] * 9
+player = "X"
+print("Two players. Use positions 1-9, left to right and top to bottom.")
+
+while True:
+    display(board)
+    try:
+        move = int(input(f"Player {player}, enter position: ")) - 1
+    except ValueError:
+        print("Enter a number from 1 to 9.")
+        continue
+
+    if not 0 <= move < 9 or board[move] != ".":
+        print("Choose an empty cell from 1 to 9.")
+        continue
+
+    board[move] = player
+    if has_won(board, player):
+        display(board)
+        print(f"Player {player} wins!")
+        break
+    if "." not in board:
+        display(board)
+        print("Draw.")
+        break
+    player = "O" if player == "X" else "X"

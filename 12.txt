@@ -1,0 +1,54 @@
+Slip 12
+
+Q1
+
+import calendar
+
+try:
+    year = int(input("Enter year: "))
+    month = int(input("Enter month (1-12): "))
+
+    if year < 1 or not 1 <= month <= 12:
+        print("Enter a positive year and a month between 1 and 12.")
+    else:
+        print(calendar.month(year, month), end="")
+except ValueError:
+    print("Enter the year and month as whole numbers.")
+
+Q2
+
+def is_safe(board, row, col):
+    for earlier_row in range(row):
+        earlier_col = board[earlier_row]
+        same_column = earlier_col == col
+        same_diagonal = abs(earlier_col - col) == row - earlier_row
+        if same_column or same_diagonal:
+            return False
+    return True
+
+
+def place_queens(board, row, solutions):
+    n = len(board)
+    if row == n:
+        solutions.append(board[:])
+        return
+
+    for col in range(n):
+        if is_safe(board, row, col):
+            board[row] = col
+            place_queens(board, row + 1, solutions)
+            board[row] = -1
+
+
+def show_solutions(n):
+    solutions = []
+    place_queens([-1] * n, 0, solutions)
+    print(f"Solutions for n = {n}: {len(solutions)}")
+
+    for number, solution in enumerate(solutions, start=1):
+        print(f"Solution {number}")
+        for queen_col in solution:
+            print(" ".join("Q" if col == queen_col else "." for col in range(n)))
+
+
+show_solutions(4)

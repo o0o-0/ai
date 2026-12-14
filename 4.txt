@@ -1,0 +1,88 @@
+Slip 4
+
+Q1
+
+import random
+import sys
+
+words = ["apple", "banana", "python", "computer"]
+word = "apple" if "--demo" in sys.argv[1:] else random.choice(words)
+guessed = set()
+chances = 6
+
+while chances > 0:
+    shown = [letter if letter in guessed else "_" for letter in word]
+    print("Word:", " ".join(shown), f"| Wrong guesses left: {chances}")
+
+    if "_" not in shown:
+        print("You win!")
+        break
+
+    guess = input("Guess one letter: ").strip().lower()
+    if len(guess) != 1 or not "a" <= guess <= "z":
+        print("Enter a single letter from a to z.")
+        continue
+    if guess in guessed:
+        print("You already guessed that letter.")
+        continue
+
+    guessed.add(guess)
+    if guess not in word:
+        chances -= 1
+        print("Wrong guess.")
+else:
+    print("You lose. The word was", word)
+
+Q2
+
+from collections import deque
+
+graph = {
+    1: [2, 3],
+    2: [1, 4, 5],
+    3: [1, 6, 7],
+    4: [2, 8],
+    5: [2, 8],
+    6: [3, 8],
+    7: [3, 8],
+    8: [4, 5, 6, 7],
+}
+
+
+def bfs(graph, start, goal):
+    queue = deque([start])
+    parent = {start: None}
+    order = []
+
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        if node == goal:
+            path = []
+            while node is not None:
+                path.append(node)
+                node = parent[node]
+            return order, path[::-1]
+
+        for neighbor in graph[node]:
+            if neighbor not in parent:
+                parent[neighbor] = node
+                queue.append(neighbor)
+    return order, None
+
+
+def show_result(start, goal):
+    print(f"Start = {start}, Goal = {goal}")
+    if goal not in graph:
+        print(f"Goal node {goal} is absent from the graph.")
+        return
+
+    order, path = bfs(graph, start, goal)
+    print("BFS visit order:", order)
+    if path is None:
+        print("No path found.")
+    else:
+        print("BFS path:", " -> ".join(map(str, path)))
+
+
+show_result(1, 8)

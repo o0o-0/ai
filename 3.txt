@@ -1,0 +1,48 @@
+Slip 3
+
+Q1
+
+import string
+
+text = input("Enter a string: ")
+remove_punctuation = str.maketrans("", "", string.punctuation)
+cleaned = text.translate(remove_punctuation)
+print("Without punctuation:", cleaned)
+
+Q2
+
+graph = {
+    1: [2, 3, 4],
+    2: [1, 4, 5],
+    3: [1, 4],
+    4: [1, 2, 3, 7],
+    5: [2, 6, 7],
+    6: [5, 7],
+    7: [4, 5, 6],
+}
+
+
+def dfs(graph, node, goal, visited, order, path):
+    visited.add(node)
+    order.append(node)
+    path.append(node)
+    if node == goal:
+        return True
+
+    for neighbor in graph[node]:
+        if neighbor not in visited:
+            if dfs(graph, neighbor, goal, visited, order, path):
+                return True
+    path.pop()
+    return False
+
+
+start, goal = 2, 7
+order = []
+path = []
+found = dfs(graph, start, goal, set(), order, path)
+print("DFS visit order:", order)
+if found:
+    print("DFS path:", " -> ".join(map(str, path)))
+else:
+    print("No path found.")

@@ -1,0 +1,64 @@
+Slip 1
+
+Q1
+
+def objective(x):
+    return -x ** 2 + 4 * x
+
+
+def hill_climb(start, step, limit):
+    x = start
+    for _ in range(limit):
+        left = x - step
+        right = x + step
+        candidate = max((left, right), key=objective)
+
+        if objective(candidate) <= objective(x):
+            break
+        x = candidate
+
+    return x, objective(x)
+
+
+x, value = hill_climb(start=0.0, step=0.1, limit=100)
+print(f"Best x = {x:.2f}")
+print(f"Maximum value found = {value:.2f}")
+
+Q2
+
+graph = {
+    1: [2, 3],
+    2: [1, 4, 5],
+    3: [1, 6, 7],
+    4: [2, 8],
+    5: [2, 8],
+    6: [3, 8],
+    7: [3, 8],
+    8: [4, 5, 6, 7],
+}
+
+
+def dfs(graph, node, goal, visited, order, path):
+    visited.add(node)
+    order.append(node)
+    path.append(node)
+    if node == goal:
+        return True
+
+    for neighbor in graph[node]:
+        if neighbor not in visited:
+            if dfs(graph, neighbor, goal, visited, order, path):
+                return True
+    path.pop()
+    return False
+
+
+start, goal = 1, 8
+order = []
+path = []
+found = dfs(graph, start, goal, set(), order, path)
+print("DFS visit order:", order)
+if found:
+    print("DFS path:", " -> ".join(map(str, path)))
+else:
+    print("No path found.")
